@@ -2,6 +2,23 @@
 
 Notable changes to PropCraft, grouped by release.
 
+## 0.1.5 — 2026-11-29
+
+### Added
+
+- **Visual metadata standards** (`Standards` tab): create, edit, duplicate, enable/disable, and delete named standards bound to folder/tag/property scopes with required/optional rules, expected types (`text`, `number`, `checkbox`, `list`, `date`, `datetime`, `any`), exact typed `allowedValues`, optional `defaultValue` suggestions, and explicit `legacyKeys`. Saving or toggling standards never modifies vault notes.
+- **Draft generator from current distribution**: analyze checkable notes in a chosen scope to review field coverage, observed actual storage types, and typed value samples without automatically locking majority values or inventing defaults.
+- **On-demand explainable audit & exception management**: group findings into missing required fields (distinguishing `missing`, `null`, empty text/list, and whitespace), type mismatches, non-standard field names, and out-of-range values; isolate uncheckable notes (`frontmatter-invalid`, `metadata-stale`, `tags-incomplete`) from pass counts; detect overlapping standard conflicts (`key-casing-conflict`, `expected-type-conflict`, `allowed-values-disjoint`, `default-value-conflict`, `key-role-conflict`, `legacy-target-conflict`) and missing scope folders (`scopeWarnings`); manage per-note/per-rule exceptions with revocation and missing-file pruning.
+- **Direct issue-to-repair loop**: select single-standard, single-field repairable findings to enter `PreviewDrawer` via existing safe operations (`mapPropertyValues`, `mergeProperty`, `convertPropertyType`) restricted strictly to selected paths, with write-ahead recovery journals, conditional undo, and automatic post-execution/post-undo re-audit.
+- Bilingual (English/Simplified Chinese) labels, reason explanations, and read-only Obsidian `types.json` declaration conflict notices.
+
+### Notes
+
+- Standards and exceptions are stored separately in `.obsidian/plugins/propcraft/standards.json` (`schemaVersion: 1`); corrupted or unsupported files trigger read-only warnings without overwriting existing data.
+- Standards use Obsidian property declarations as read-only context for audits. A confirmed legacy-key migration can copy the old key’s declaration to a previously undeclared target in `.obsidian/types.json`.
+- Repairs use configured defaults and explicitly selected mapping targets. Audit summaries show counts for passing notes, issues, exceptions, conflicts, and uncheckable notes.
+- Recovery journals remain V2 with zero breaking changes to 0.1.2–0.1.4 transaction records.
+
 ## 0.1.4 — 2026-11-22
 
 ### Added

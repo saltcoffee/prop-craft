@@ -44,6 +44,35 @@ describe('0.1.2 index lifecycle', () => {
       expect(s.store.get()!.files.get('a.md')!.rawFrontmatter.value).toBe('new');
     } finally { indexer.stop(); vi.useRealTimers(); }
   });
+  it('publishes empty-folder creates, renames and deletes without rereading notes', async () => {
+    const s = batchServices();
+    s.vault.add('Notes/a.md', { value: 'indexed' });
+    const indexer = new VaultIndexer(s.vault, s.store, { getSettings: () => s.settings, getTypes: () => new Map() }, s.codec);
+    await indexer.rebuild();
+    const initialRevision = s.store.get()!.revision;
+    const read = vi.spyOn(s.vault, 'readText');
+    vi.useFakeTimers();
+    try {
+      s.vault.folders.add('Empty');
+      indexer.onFoldersChanged();
+      await vi.runAllTimersAsync();
+      expect(s.store.get()?.folders).toEqual(['Empty', 'Notes']);
+
+      s.vault.folders.delete('Empty');
+      s.vault.folders.add('Renamed');
+      indexer.onFoldersChanged();
+      await vi.runAllTimersAsync();
+      expect(s.store.get()?.folders).toEqual(['Notes', 'Renamed']);
+
+      s.vault.folders.delete('Renamed');
+      indexer.onFoldersChanged();
+      await vi.runAllTimersAsync();
+      expect(s.store.get()?.folders).toEqual(['Notes']);
+      expect(s.store.get()!.revision).toBe(initialRevision + 3);
+      expect(s.store.get()?.files.get('Notes/a.md')?.rawFrontmatter.value).toBe('indexed');
+      expect(read).not.toHaveBeenCalled();
+    } finally { indexer.stop(); vi.useRealTimers(); }
+  });
   it('TC-X07: unloading stops an unfinished scan from publishing', async () => {
     const s = batchServices(); s.vault.add('a.md', { value: 'old' });
     const indexer = new VaultIndexer(s.vault, s.store, { getSettings: () => s.settings, getTypes: () => new Map() }, s.codec);

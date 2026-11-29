@@ -1,10 +1,10 @@
 import type { DiffHunk, FileChange, TextOp } from './models';
-import { serializeJournalJson } from './journal';
+import { stringifyExactJson } from './json';
 import { deepEqual } from './plan';
 
 function display(value: unknown): string {
   const type = value === null ? 'null' : Array.isArray(value) ? 'list' : typeof value;
-  return `${serializeJournalJson(value)} (${type})`;
+  return `${stringifyExactJson(value)} (${type})`;
 }
 
 function lineBounds(source: string, start: number, end: number): { start: number; end: number } {

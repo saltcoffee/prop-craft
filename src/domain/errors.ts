@@ -17,7 +17,11 @@ export type IssueCode =
   | 'tag-path-invalid' | 'tag-semantics-changed' | 'tag-descendant-target'
   | 'tag-container-unsupported' | 'tag-rule-duplicate' | 'tag-scalar-conflict'
   | 'tag-target-conflict' | 'tag-target-unsupported' | 'tag-source-unrepresented'
-  | 'tag-source-retained';
+  | 'tag-source-retained'
+  // 0.1.5 metadata standards & audit codes.
+  | 'standards-corrupted' | 'standards-unsupported' | 'standards-stale' | 'standard-invalid'
+  | 'standard-duplicate-key' | 'standard-default-invalid' | 'standard-not-found'
+  | 'audit-no-repair-target';
 
 export class OperationError extends Error {
   constructor(readonly code: IssueCode, readonly path?: string) {
