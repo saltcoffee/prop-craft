@@ -1,0 +1,60 @@
+{
+  "notes": [
+    {
+      "path": "Books/clean.md",
+      "content": "---\ntags: [book]\nauthor:\n  - 鲁迅\nstatus: done\nrating: 5\n---\nClean book note\n"
+    },
+    {
+      "path": "Books/optional-missing.md",
+      "content": "---\ntags: [book]\nauthor:\n  - 老舍\nstatus: unread\n---\nOptional rating missing\n"
+    },
+    {
+      "path": "Books/zero-rating.md",
+      "content": "---\ntags: [book]\nauthor:\n  - 钱钟书\nstatus: reading\nrating: 0\n---\nZero rating is valid\n"
+    },
+    {
+      "path": "Books/missing-both.md",
+      "content": "---\ntags: [book]\n---\nMissing author and status\n"
+    },
+    {
+      "path": "Books/empty-and-whitespace.md",
+      "content": "---\ntags: [book]\nauthor: []\nstatus: \"   \"\n---\nEmpty list and whitespace\n"
+    },
+    {
+      "path": "Books/legacy-clean.md",
+      "content": "---\ntags: [book]\n作者:\n  - 沈从文\nstatus: done\n---\nLegacy key without target\n"
+    },
+    {
+      "path": "Books/legacy-conflict.md",
+      "content": "---\ntags: [book]\n作者: 旧名\nauthor:\n  - 新名\nstatus: done\n---\nLegacy key with target conflict\n"
+    },
+    {
+      "path": "Books/bad-status.md",
+      "content": "---\ntags: [book]\nauthor:\n  - 巴金\nstatus: finish\n---\nStatus outside allowed values\n"
+    },
+    {
+      "path": "Books/type-mismatch.md",
+      "content": "---\ntags: [book]\nauthor: 单值作者\nstatus: done\nrating: \"5\"\n---\nType mismatches\n"
+    },
+    {
+      "path": "Books/unconvertible-rating.md",
+      "content": "---\ntags: [book]\nauthor:\n  - 冰心\nstatus: done\nrating: 约5分\n---\nUnconvertible rating\n"
+    },
+    {
+      "path": "Books/broken-yaml.md",
+      "content": "---\ntags: [book]\nauthor: [\n---\nBroken YAML\n"
+    },
+    {
+      "path": "Books/no-tag.md",
+      "content": "---\nstatus: anything\n---\nNo book tag\n"
+    },
+    {
+      "path": "Projects/app.md",
+      "content": "---\nstatus: doing\n---\nProject note\n"
+    },
+    {
+      "path": "Templates/book-tpl.md",
+      "content": "---\ntags: [book]\n---\nTemplate note\n"
+    }
+  ]
+}

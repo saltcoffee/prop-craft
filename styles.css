@@ -201,6 +201,12 @@
 .propcraft-tag-decision { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 8px 6px; }
 .propcraft-branch-summary { max-height: 28vh; overflow: auto; }
 
+/* 0.1.5 metadata standards & audit workbench. */
+.propcraft-std-card, .propcraft-std-rule { display: flex; flex-direction: column; gap: 6px; }
+.propcraft-audit-results { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.propcraft-audit-subgroup { border-top: 1px solid var(--background-modifier-border); padding-top: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.propcraft-audit-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
+
 @media (max-width: 600px) {
   .propcraft-drawer { width: 100%; max-width: 100%; }
   .propcraft-topbar { flex-wrap: wrap; }

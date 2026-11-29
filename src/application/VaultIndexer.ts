@@ -69,6 +69,9 @@ export class VaultIndexer {
     else { this.files = new Map(this.files); this.files.delete(path); this.schedule(); }
   }
   onRenamed(oldPath: string, newPath: string): void { this.onDeleted(oldPath); this.onCreated(newPath); }
+  onFoldersChanged(): void {
+    if (!this.stopped && !this.running) this.schedule();
+  }
   private async update(path: string): Promise<void> {
     if (this.stopped || !path.toLowerCase().endsWith('.md')) return;
     if (this.running) { this.dirty.add(path); return; }

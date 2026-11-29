@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, WorkspaceLeaf, moment } from 'obsidian';
+import { Notice, Plugin, TFile, TFolder, WorkspaceLeaf, moment } from 'obsidian';
 import { VIEW_TYPE_PROP_CRAFT } from './constants';
 import { OperationCoordinator } from './application/OperationCoordinator';
 import { ScopeService } from './application/ScopeService';
@@ -8,12 +8,15 @@ import { ChangeExecutor } from './application/ChangeExecutor';
 import { ChangePlanner } from './application/ChangePlanner';
 import { PropertyValueService } from './application/PropertyValueService';
 import { TagWorkbenchService } from './application/TagWorkbenchService';
+import { StandardsService } from './application/StandardsService';
+import { AuditService } from './application/AuditService';
 import { JournalService } from './application/JournalService';
 import { SnapshotStore } from './application/SnapshotStore';
 import { TypeMigration } from './application/TypeMigration';
 import { UndoService } from './application/UndoService';
 import { VaultIndexer } from './application/VaultIndexer';
 import { ObsidianJournalStore } from './infrastructure/ObsidianJournalStore';
+import { ObsidianStandardsStore } from './infrastructure/ObsidianStandardsStore';
 import { ObsidianVaultAdapter } from './infrastructure/ObsidianVaultAdapter';
 import { translator, type Translate } from './i18n';
 import { DEFAULT_SETTINGS, type PropCraftSettings } from './settings-model';
@@ -32,6 +35,8 @@ export default class PropCraftPlugin extends Plugin {
   coordinator!: OperationCoordinator;
   valueService!: PropertyValueService;
   tagWorkbenchService!: TagWorkbenchService;
+  standardsService!: StandardsService;
+  auditService!: AuditService;
 
   private adapter!: ObsidianVaultAdapter;
   private indexer!: VaultIndexer;
@@ -60,6 +65,12 @@ export default class PropCraftPlugin extends Plugin {
     this.scopeService = new ScopeService(() => this.settings);
     this.valueService = new PropertyValueService(this.typeMigration, () => this.settings);
     this.tagWorkbenchService = new TagWorkbenchService(() => this.settings);
+    this.standardsService = new StandardsService(
+      new ObsidianStandardsStore(this.adapter),
+      () => this.store.get()?.folders ?? this.adapter.getFolders(),
+    );
+    await this.standardsService.load();
+    this.auditService = new AuditService(this.standardsService, this.scopeService, this.typeMigration, () => this.settings);
     this.coordinator = new OperationCoordinator(this.planner, this.executor, this.journal, this.undoService);
     await this.coordinator.initialize();
 
@@ -77,12 +88,15 @@ export default class PropCraftPlugin extends Plugin {
       if (file instanceof TFile && file.extension === 'md') this.indexer.onChanged(file.path);
     }));
     this.registerEvent(this.app.vault.on('create', file => {
-      if (file instanceof TFile && file.extension === 'md') this.indexer.onCreated(file.path);
+      if (file instanceof TFolder) this.indexer.onFoldersChanged();
+      else if (file instanceof TFile && file.extension === 'md') this.indexer.onCreated(file.path);
     }));
     this.registerEvent(this.app.vault.on('delete', file => {
-      if (file instanceof TFile) this.indexer.onDeleted(file.path);
+      if (file instanceof TFolder) this.indexer.onFoldersChanged();
+      else if (file instanceof TFile) this.indexer.onDeleted(file.path);
     }));
     this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
+      if (file instanceof TFolder) { this.indexer.onFoldersChanged(); return; }
       if (!(file instanceof TFile)) return;
       if (oldPath.toLowerCase().endsWith('.md')) this.indexer.onDeleted(oldPath);
       if (file.extension === 'md') this.indexer.onCreated(file.path);
